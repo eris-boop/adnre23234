@@ -1,0 +1,935 @@
+<!DOCTYPE html> <!-- <!DOCTYPE html> adalah deklarasi standar HTML5 pada baris pertama agar browser merender dokumen sesuai standar web modern resmi, bukan mode usang (quirks mode) -->
+<html lang="id"> <!-- <html> adalah elemen akar (root) pembungkus seluruh kode; atribut lang="id" memberitahu mesin pencari & pembaca layar (screen reader) bahwa bahasa utama halaman ini adalah Bahasa Indonesia -->
+
+<head> <!-- <head> adalah wadah metadata teknis dokumen; isinya diproses oleh browser di latar belakang dan tidak digambar langsung pada kanvas visual halaman -->
+  <meta charset="UTF-8"> <!-- <meta charset="UTF-8"> adalah pengodean karakter universal agar peramban dapat membaca dan menampilkan seluruh abjad dunia, simbol matematika, hingga emoji tanpa terjadi karakter rusak (garbled text) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- <meta name="viewport"> mengatur area pandang layar gawai; width=device-width menyamakan lebar halaman dengan lebar layar ponsel, initial-scale=1.0 mencegah zoom otomatis saat pertama kali dibuka agar tampilan langsung responsif -->
+  <meta name="description" content="Kompilasi Lengkap Materi Kuliah IF352 Basic Web Programming dari Week 1 hingga Week 7 UMN"> <!-- meta description menyediakan ringkasan isi halaman web untuk kebutuhan cuplikan hasil pencarian di mesin pencari Google (SEO) -->
+  <title>Kompilasi Lengkap Materi Web IF352 (Week 1 - Week 7)</title> <!-- <title> adalah judul resmi dokumen yang tampil di label tab jendela peramban serta menjadi nama bawaan saat halaman disimpan sebagai bookmark -->
+
+  <!-- [WEEK 2 - EXTERNAL CSS]: <link> menghubungkan berkas stylesheet CSS eksternal terpisah (di sini kita memanggil Bootstrap 5.3 CDN sebagai kerangka kerja CSS siap pakai) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"> <!-- rel="stylesheet" menyatakan relasi berkas sebagai lembar gaya; href adalah URL alamat berkas CSS yang dimuat -->
+
+  <!-- [WEEK 2 - INTERNAL CSS]: Tag <style> menampung aturan CSS khusus yang hanya berlaku untuk halaman dokumen ini saja -->
+  <style>
+    /* ==========================================================================
+       [WEEK 3 - BOX SIZING & BOX MODEL PADA SELEKTOR UNIVERSAL (*)]
+       ========================================================================== */
+    * {
+      box-sizing: border-box; /* box-sizing: border-box mengubah kalkulasi ukuran elemen; lebar (width) dan tinggi (height) yang kita tentukan sudah OTOMATIS mencakup padding dan ketebalan border di dalamnya. Tanpa ini (bawaan browser: content-box), padding dan border akan ditambahkan di luar width sehingga ukuran kotak membengkak dan merusak kerapian tata letak */
+    }
+
+    /* ==========================================================================
+       [WEEK 2 - GROUPING SELECTOR & ELEMENT SELECTOR]
+       ========================================================================== */
+    body, h1, h2, h3, p { /* GROUPING SELECTOR: Menggabungkan beberapa nama selektor menggunakan tanda koma (,) agar seluruh elemen tersebut menerapkan aturan jenis font dan warna teks yang seragam tanpa perlu menulis ulang aturan berkali-kali */
+      font-family: Arial, Helvetica, sans-serif; /* font-family menentukan hierarki jenis huruf; jika Arial tidak tersedia di sistem operasi pengguna, browser akan otomatis beralih ke Helvetica atau jenis sans-serif bawaan lainnya */
+      color: #1D2D5A; /* color adalah properti perubah warna teks utama menggunakan kode heksadesimal warna biru tua pekat (#1D2D5A) */
+    }
+
+    /* ==========================================================================
+       [WEEK 3 - POSITIONING: FIXED]
+       ========================================================================== */
+    .banner-fixed {
+      position: fixed; /* position: fixed MENGELUARKAN elemen dari alur normal dokumen dan MENGUNCINYA pada koordinat jendela pandang layar (viewport). Elemen akan melayang dan tetap berada di tempat yang sama persis meskipun halaman digulir (scroll) ke bawah */
+      top: 0; /* menempelkan batas atas elemen tepat di koordinat 0 piksel dari sisi atas layar browser */
+      left: 0; /* menempelkan batas kiri elemen tepat di koordinat 0 piksel dari sisi kiri layar browser */
+      width: 100%; /* membuat lebar pita melayang ini memenuhi 100% bentang horizontal layar peramban */
+      background-color: #2E8B94; /* memberi warna latar belakang hijau kebiruan (teal) pada pita pengumuman */
+      color: #ffffff; /* memberi warna teks putih kontras agar tulisan pengumuman terbaca jelas */
+      text-align: center; /* meratakan teks pengumuman agar berada persis di tengah bentang pita horizontal */
+      padding: 6px 12px; /* padding adalah bantalan ruang transparan BAGIAN DALAM antara isi teks pengumuman dengan batas border pita; 6px untuk sisi atas & bawah (top/bottom), 12px untuk sisi kanan & kiri (right/left) */
+      z-index: 9999; /* z-index adalah urutan tumpukan sumbu 3D (Z); angka integer tinggi (9999) menjamin elemen berposisi ini selalu berada di tumpukan paling depan di atas elemen lain yang berada di bawahnya */
+      font-size: 13px; /* font-size menetapkan ukuran tinggi huruf sebesar 13 piksel */
+    }
+
+    /* ==========================================================================
+       [WEEK 3 - POSITIONING: STICKY]
+       ========================================================================== */
+    .navbar-sticky {
+      position: sticky; /* position: sticky adalah posisi hibrida; elemen mengalir normal mengikuti guliran dokumen pada awalnya, namun begitu koordinat gulir menyentuh batas 'top: 31px', elemen akan langsung terkunci diam di layar seperti fixed */
+      top: 31px; /* batas koordinat henti di mana menu navigasi mulai menempel diam di layar (diberi jarak 31px agar posisinya berada tepat di bawah banner-fixed) */
+      z-index: 1000; /* nilai tumpukan z-index diatur 1000 agar menu navigasi ini selalu berada di atas teks artikel saat digulir, tetapi tetap di bawah banner pengumuman (9999) */
+    }
+
+    /* ==========================================================================
+       [WEEK 3 - PENDALAMAN BOX MODEL: CONTENT, PADDING, BORDER, MARGIN]
+       ========================================================================== */
+    .demo-box-model {
+      /* 1. CONTENT: Ukuran area inti penampung teks dan gambar di dalam kotak */
+      width: 320px; /* menetapkan dimensi lebar area konten sebesar 320 piksel */
+
+      /* 2. PADDING: Ruang transparan BAGIAN DALAM yang memisahkan konten dari garis border */
+      padding: 16px 24px; /* shorthand 2 nilai: 16px untuk sisi atas & bawah (top/bottom), 24px untuk sisi kanan & kiri (right/left). Tujuannya agar teks tidak menempel sesak ke garis bingkai */
+
+      /* 3. BORDER: Garis bingkai pembungkus yang membatasi area padding dan konten */
+      border: 4px solid #2E8B94; /* shorthand border: ketebalan garis 4px, pola garis utuh menyambung (solid), dan warna garis teal (#2E8B94) */
+      border-radius: 8px; /* melengkungkan keempat sudut siku bingkai sebesar radius 8 piksel agar visual tampak modern */
+
+      /* 4. MARGIN: Ruang transparan BAGIAN LUAR di sekeliling border untuk memisahkan kotak ini dari elemen lain */
+      margin: 20px auto; /* shorthand 2 nilai: 20px memberi jarak pisah transparan vertikal terhadap elemen di atas dan di bawahnya, sedangkan nilai 'auto' memerintahkan browser membagi sisa ruang layar kanan dan kiri secara seimbang sehingga kotak berada persis di tengah kontainer */
+
+      background-color: #FFF3B0; /* background-color mewarnai dasar latar belakang kotak dengan warna kuning muda pastel (#FFF3B0) */
+    }
+
+    /* ==========================================================================
+       [WEEK 2 - CLASS SELECTOR & WEEK 3 - DISPLAY PROPERTY]
+       ========================================================================== */
+    .highlight { /* CLASS SELECTOR ditandai tanda titik (.): aturan gaya yang dirancang fleksibel agar bisa disematkan berkali-kali ke berbagai elemen berbeda */
+      background-color: #FFF3B0; /* mewarnai latar belakang teks yang ditandai menjadi kuning stabilo */
+      padding: 2px 6px; /* memberi bantalan ruang dalam setebal 2px atas-bawah dan 6px kanan-kiri agar latar stabilo tidak menabrak teks */
+      border-radius: 4px; /* melengkungkan sudut penanda stabilo sebesar 4 piksel */
+    }
+
+    .demo-inline {
+      display: inline; /* display: inline membuat elemen mengalir sejajar di dalam baris teks dan HANYA memakan lebar sebesar ukuran teks aslinya; elemen inline menolak pengaturan lebar (width), tinggi (height), serta margin vertikal */
+      background-color: #EAF6F7; /* memberi warna latar biru muda pada teks inline */
+      padding: 2px 4px; /* padding kecil di sekitar teks inline */
+    }
+
+    .demo-block {
+      display: block; /* display: block MEMAKSA elemen membuat baris baru di bawahnya dan merentang penuh memenuhi 100% lebar kontainer induknya secara bawaan */
+      background-color: #e9ecef; /* warna latar abu-abu netral */
+      padding: 8px; /* bantalan spasi dalam di sekeliling konten blok sebesar 8 piksel */
+      margin-top: 6px; /* margin-top memberi jarak luar dorongan ke bawah sebesar 6 piksel dari elemen di atasnya */
+    }
+
+    .demo-inline-block {
+      display: inline-block; /* display: inline-block adalah gabungan keduanya: elemen tetap mengalir sejajar secara horizontal dengan elemen teks lainnya (seperti inline), TETAPI menerima pengaturan width, height, padding, dan margin (seperti block). Sangat ideal untuk tombol dan menu */
+      width: 140px; /* mengatur ukuran lebar pasti sebesar 140 piksel */
+      padding: 8px 12px; /* bantalan dalam 8px atas-bawah dan 12px kiri-kanan */
+      margin: 4px; /* memberi jarak luar transparan sebesar 4px di seluruh 4 sisinya */
+      background-color: #2E8B94; /* warna latar belakang teal */
+      color: #ffffff; /* warna teks tombol menjadi putih */
+      text-align: center; /* meratakan posisi teks ke tengah kotak */
+      border-radius: 4px; /* melengkungkan sudut tombol */
+      text-decoration: none; /* text-decoration: none menghilangkan garis bawah bawaan pada tautan tag <a> */
+    }
+
+    /* ==========================================================================
+       [WEEK 3 - POSITIONING: RELATIVE & ABSOLUTE + Z-INDEX DEMO]
+       ========================================================================== */
+    .parent-relative {
+      position: relative; /* position: relative menggeser elemen dari koordinat normal tanpa mengganggu posisi elemen lain; fungsi terpentingnya adalah BERTINDAK SEBAGAI TITIK JANGKAR KOORDINAT bagi setiap elemen anak di dalamnya yang berposisi absolute */
+      width: 100%; /* merentangkan lebar wadah induk sebesar 100% */
+      height: 160px; /* menetapkan tinggi ruang wadah induk sebesar 160 piksel */
+      background-color: #f8f9fa; /* warna latar abu-abu sangat terang */
+      border: 2px dashed #6c757d; /* garis batas putus-putus berwarna abu-abu */
+      margin: 16px 0; /* margin 16px atas-bawah untuk memberi jarak dari komponen lain, 0 pada kiri-kanan */
+      padding: 12px; /* padding ruang dalam sebesar 12 piksel */
+    }
+
+    .child-absolute-badge {
+      position: absolute; /* position: absolute MENGELUARKAN elemen dari alur susunan normal dan memposisikannya secara bebas menggunakan koordinat top/right/bottom/left yang dihitung relatif terhadap batas induknya yang berposisi relative (.parent-relative) */
+      top: 10px; /* berjarak 10 piksel dari dinding atas elemen induk */
+      right: 10px; /* berjarak 10 piksel dari dinding kanan elemen induk */
+      background-color: #dc3545; /* warna merah bahaya/notifikasi */
+      color: #ffffff; /* teks lencana berwarna putih */
+      padding: 4px 8px; /* padding 4px atas-bawah dan 8px kiri-kanan */
+      border-radius: 12px; /* sudut sangat melengkung berbentuk kapsul (pill) */
+      font-size: 11px; /* ukuran huruf lencana yang ringkas */
+      font-weight: bold; /* font-weight: bold menebalkan karakter teks */
+    }
+
+    /* Urutan tumpukan z-index bertingkat */
+    .box-stack-1 {
+      position: absolute; /* mutlak diposisikan secara manual */
+      top: 40px; /* koordinat 40px dari atas */
+      left: 20px; /* koordinat 20px dari kiri */
+      width: 100px; /* lebar kotak 100 piksel */
+      height: 70px; /* tinggi kotak 70 piksel */
+      background-color: #0d6efd; /* warna biru */
+      color: white; /* teks putih */
+      padding: 6px; /* bantalan dalam 6px */
+      z-index: 1; /* z-index 1: berada pada lapisan tumpukan paling dasar */
+    }
+
+    .box-stack-2 {
+      position: absolute;
+      top: 60px; /* posisi sedikit digeser ke bawah agar saling bertumpuk sebagian */
+      left: 50px; /* posisi sedikit digeser ke kanan */
+      width: 100px;
+      height: 70px;
+      background-color: #198754; /* warna hijau */
+      color: white;
+      padding: 6px;
+      z-index: 3; /* z-index 3: NILAI PALING TINGGI, sehingga kotak hijau ini tampil melayang paling atas menutupi kotak 1 dan 3 */
+    }
+
+    .box-stack-3 {
+      position: absolute;
+      top: 80px;
+      left: 80px;
+      width: 100px;
+      height: 70px;
+      background-color: #ffc107; /* warna kuning */
+      color: black;
+      padding: 6px;
+      z-index: 2; /* z-index 2: berada di tengah-tengah (di atas kotak 1 ber-z-index:1, tapi tertutup kotak 2 ber-z-index:3) */
+    }
+
+    /* ==========================================================================
+       [WEEK 2 - ID SELECTOR]
+       ========================================================================== */
+    #kontak-khusus { /* ID SELECTOR diawali tanda tagar (#): pemilih yang ditujukan khusus untuk SATU elemen yang benar-benar unik di sepanjang halaman */
+      border: 3px solid #2E8B94; /* border khusus dengan ketebalan 3px dan warna teal */
+      background-color: #EAF6F7; /* warna latar belakang biru muda cerah khusus area kontak */
+      padding: 16px; /* padding ruang dalam 16 piksel */
+      margin-top: 24px; /* margin-top memberi jarak pisah 24px dari komponen formulir di atasnya */
+      border-radius: 8px; /* melengkungkan sudut bingkai */
+    }
+  </style>
+</head>
+
+<body style="padding-top: 70px;"> <!-- [WEEK 2 - INLINE CSS]: Ditulis langsung di atribut style elemen; padding-top: 70px mendorong seluruh isi body ke bawah agar tidak tertutup oleh banner-fixed melayang -->
+
+  <!-- ==========================================================================
+       [WEEK 3 - ELEMEN FIXED & WEEK 1 - SEMANTIC HEADER]
+       ========================================================================== -->
+  <div class="banner-fixed"> <!-- Kontainer berposisi fixed yang melayang di atas layar -->
+    Pengumuman Perkuliahan: Basic Web Programming (IF352) - 3 SKS (2 Teori / 1 Praktikum Lab) <!-- Teks pengumuman informasi mata kuliah -->
+  </div>
+
+  <header class="bg-dark text-white p-3 navbar-sticky"> <!-- [WEEK 1 - SEMANTIC HEADER & WEEK 4 - UTILITIES]: <header> adalah penanda semantik kepala halaman; bg-dark (latar hitam), text-white (teks putih), p-3 (padding level 3) -->
+    <div class="container d-flex justify-content-between align-items-center"> <!-- [WEEK 4 - CONTAINER & FLEXBOX]: .container memberi wadah lebar terpusat; .d-flex mengaktifkan tata letak flexbox; .justify-content-between memisahkan logo di kiri dan menu di kanan secara otomatis -->
+      <h1 class="h3 m-0">Informatika UMN</h1> <!-- [WEEK 1 - H1]: Heading utama; kelas Bootstrap .h3 mengecilkan ukuran teksnya; .m-0 menghapus margin bawaan agar posisinya sejajar sempurna -->
+      
+      <!-- ==========================================================================
+           [WEEK 1 - SEMANTIC NAV & WEEK 4 - RESPONSIVE NAVBAR DENGAN COLLAPSE]
+           ========================================================================== -->
+      <nav class="navbar navbar-expand-lg navbar-dark p-0"> <!-- <nav> adalah elemen semantik penampung navigasi; navbar-expand-lg menyajikan menu mendatar di layar besar (>=992px) dan menciutkannya di layar kecil -->
+        <!-- Tombol hamburger yang otomatis muncul pada layar ponsel/tablet kecil (<992px) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtamaNav"> <!-- data-bs-toggle & data-bs-target adalah data attribute Bootstrap yang memicu buka-tutup menu secara otomatis tanpa kode JS manual -->
+          <span class="navbar-toggler-icon"></span> <!-- Ikon tiga garis mendatar (hamburger icon) bawaan Bootstrap -->
+        </button>
+
+        <!-- Daftar menu navigasi yang akan tersembunyi (collapse) di layar HP -->
+        <div class="collapse navbar-collapse" id="menuUtamaNav"> <!-- id="menuUtamaNav" menjadi target pengait data-bs-target dari tombol hamburger di atas -->
+          <ul class="navbar-nav ms-auto"> <!-- [WEEK 1 - UL & LI]: Unordered List; ms-auto mendorong menu merapat ke sisi kanan -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-teks">Teks & Media</a></li> <!-- Tag <a> (hyperlink) mengaitkan lompatan ke elemen ber-ID #sec-teks di halaman yang sama -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-boxmodel">Box Model</a></li> <!-- Tautan internal menuju bagian demo box model -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-bootstrap">Bootstrap Grid</a></li> <!-- Tautan internal menuju bagian sistem grid -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-tabel">Tabel Data</a></li> <!-- Tautan internal menuju bagian tabel -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-form">Formulir</a></li> <!-- Tautan internal menuju bagian formulir -->
+            <li class="nav-item"><a class="nav-link text-white" href="#sec-dom-jquery">DOM & jQuery</a></li> <!-- Tautan internal menuju bagian eksperimen DOM/jQuery -->
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       [WEEK 1 - SEMANTIC MAIN & WEEK 4 - CONTAINER]
+       ========================================================================== -->
+  <main class="container my-4"> <!-- <main> adalah elemen semantik pembungkus konten utama yang unik; .container membatasi lebar agar rapi di tengah; .my-4 memberi margin vertikal atas-bawah sebesar skala 4 -->
+
+    <!-- ==========================================================================
+         [WEEK 4 - CAROUSEL: TAYANGAN SALINDIA BERPUTAR]
+         ========================================================================== -->
+    <div id="demoCarousel" class="carousel slide mb-4" data-bs-ride="carousel"> <!-- .carousel slide mengaktifkan animasi transisi geser salindia; data-bs-ride="carousel" memutar salindia secara otomatis sejak halaman dibuka -->
+      <div class="carousel-inner rounded shadow"> <!-- .carousel-inner membungkus seluruh item slide; .rounded melengkungkan sudut; .shadow memberi efek bayangan kedalaman -->
+        
+        <div class="carousel-item active p-5 bg-primary text-white text-center"> <!-- .carousel-item adalah wadah satu slide; kelas .active WAJIB ada pada satu slide pertama agar slide tersebut langsung tampil saat pertama kali dimuat -->
+          <h3>Materi Web Lengkap Week 1 - 7</h3>
+          <p>HTML5 Semantik, CSS3 Box Model, Responsif Bootstrap 5, Logika JavaScript, Manipulasi DOM, & Pustaka jQuery</p>
+        </div>
+
+        <div class="carousel-item p-5 bg-secondary text-white text-center"> <!-- Slide kedua tanpa kelas active (tersembunyi hingga tombol panah ditekan atau berputar otomatis) -->
+          <h3>Front-End Web Development</h3>
+          <p>Membangun situs web modern yang valid, terstruktur rapi, ramah aksesibilitas, dan adaptif di berbagai resolusi layar</p>
+        </div>
+
+      </div>
+
+      <!-- Tombol panah kembali ke slide sebelumnya -->
+      <button class="carousel-control-prev" type="button" data-bs-target="#demoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span> <!-- Simbol visual panah kiri -->
+      </button>
+
+      <!-- Tombol panah maju ke slide berikutnya -->
+      <button class="carousel-control-next" type="button" data-bs-target="#demoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span> <!-- Simbol visual panah kanan -->
+      </button>
+    </div>
+
+    <!-- ==========================================================================
+         [WEEK 1 - SEMANTIC SECTION, HEADING, TEKS, DAN MEDIA]
+         ========================================================================== -->
+    <section id="sec-teks" class="mb-5"> <!-- <section> adalah elemen semantik pembagi bab konten yang memiliki kesatuan tema bahasan -->
+      <h2>1. Dasar Teks, Semantik & Media HTML5</h2> <!-- [WEEK 1 - H2]: Heading level 2 untuk judul sub-bagian materi -->
+      
+      <p> <!-- [WEEK 1 - P]: Elemen paragraf teks blok biasa -->
+        Di web, <strong>HTML menyusun struktur rangka</strong>, sedangkan <em>CSS merias aspek presentasi gayanya</em>.<br> <!-- <strong> memberi arti penting semantik; <em> memberi penekanan nada bicara; <br> adalah void element untuk pindah baris tanpa membuat paragraf baru -->
+        Kita bisa menandai teks penting memakai <mark class="highlight">tanda stabilo kuning</mark> dan menyisipkan <small>catatan kaki kecil</small>.<br> <!-- <mark> memberi efek blok stabilo; <small> mengecilkan ukuran teks untuk catatan kaki -->
+        Tautan dapat membuka halaman baru seperti <a href="https://www.umn.ac.id" target="_blank">Situs Resmi Kampus UMN</a> atau memicu surel via <a href="mailto:info@umn.ac.id">Kirim Surel</a>. <!-- [WEEK 1 - A]: Tag hyperlink; target="_blank" membuka tab baru; href="mailto:..." membuka aplikasi surel bawaan -->
+      </p>
+
+      <blockquote> <!-- [WEEK 1 - BLOCKQUOTE]: Elemen penampung kutipan teks panjang yang otomatis menjorok masuk dari batas tepi -->
+        "Jaringan internet diibaratkan seperti infrastruktur jalan tol raya global, sedangkan World Wide Web (Web) adalah mobil-mobil informasi yang berlalu-lalang di atasnya menggunakan protokol HTTP."
+      </blockquote>
+
+      <hr> <!-- [WEEK 1 - HR]: Void element pembuat garis pemisah horizontal antar-topik -->
+
+      <!-- [WEEK 1 - MEDIA GAMBAR & WEEK 4 - RESPONSIVE IMAGE] -->
+      <h3>Penyematan Media Gambar Responsif</h3>
+      <!-- [WEEK 4 - IMG-FLUID]: img-fluid menetapkan max-width: 100% dan height: auto sehingga ukuran gambar otomatis mengecil mengikuti lebar kontainer induknya pada layar HP tanpa merusak aspek rasio atau menyebabkan scrolling horizontal -->
+      <!-- [WEEK 1 - ATRIBUT ALT]: alt WAJIB ditulis sebagai teks deskripsi cadangan jika gambar gagal dimuat sekaligus dibaca oleh perangkat tunanetra demi aksesibilitas -->
+      <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=200&fit=crop" class="img-fluid rounded mb-3" alt="Laptop dan meja kerja pengembangan web">
+
+      <!-- ==========================================================================
+           [WEEK 1 - LISTS: UL, OL, DAN DL]
+           ========================================================================== -->
+      <div class="row"> <!-- [WEEK 4 - ROW]: Membungkus sistem kolom Bootstrap -->
+        
+        <div class="col-md-4"> <!-- [WEEK 4 - BREAKPOINTS]: col-md-4 berarti memakan lebar 4 kolom dari total 12 (sepertiga lebar) pada resolusi layar tablet/desktop (>=768px), dan otomatis menjadi 100% di layar HP -->
+          <h4>Trio Front-End (Unordered List)</h4>
+          <ul> <!-- [WEEK 1 - UL]: Unordered list menampilkan deretan butir memakai simbol bulatan tanpa nomor urut -->
+            <li>HTML: Kerangka struktur konten halaman</li> <!-- [WEEK 1 - LI]: List item penampung butir isian daftar -->
+            <li>CSS: Desain tata letak, warna, dan font</li>
+            <li>JavaScript: Logika dinamis dan reaksi interaktivitas</li>
+          </ul>
+        </div>
+
+        <div class="col-md-4">
+          <h4>Alur Permintaan Web (Ordered List)</h4>
+          <ol> <!-- [WEEK 1 - OL]: Ordered list menampilkan deretan langkah terurut dengan nomor urut angka 1, 2, 3 secara otomatis -->
+            <li>Pengguna memasukkan URL di bilah browser</li>
+            <li>Browser mengirimkan HTTP Request ke Server</li>
+            <li>Server mengembalikan dokumen HTTP Response</li>
+            <li>Browser Engine merender tampilan visual halaman</li>
+          </ol>
+        </div>
+
+        <div class="col-md-4">
+          <h4>Glosarium Jaringan (Description List)</h4>
+          <dl> <!-- [WEEK 1 - DL]: Description list menyajikan daftar definisi kamus istilah -->
+            <dt>IP Address</dt> <!-- [WEEK 1 - DT]: Definition term (nama istilah yang dijelaskan) -->
+            <dd>Alamat identitas numerik unik setiap komputer di jaringan</dd> <!-- [WEEK 1 - DD]: Definition description (penjelasan detail arti istilah tersebut) -->
+            <dt>DNS</dt>
+            <dd>Sistem buku telepon yang menerjemahkan nama domain web menjadi alamat IP numerik</dd>
+          </dl>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         [WEEK 3 - SECTION BOX MODEL, BOX SIZING, DISPLAY, DAN POSITIONING]
+         ========================================================================== -->
+    <section id="sec-boxmodel" class="mb-5">
+      <h2>2. CSS Box Model, Display, & Positioning</h2>
+      
+      <!-- Demonstrasi Visual Box Model -->
+      <div class="demo-box-model text-center">
+        <strong>Visualisasi CSS Box Model</strong><br>
+        <small>Konten di tengah &rarr; Ruang Padding di dalam &rarr; Garis Border padat &rarr; Ruang Margin di luar pemisah kotak.</small>
+      </div>
+
+      <!-- Demonstrasi Sifat Display -->
+      <h3>Demonstrasi Nilai Properti Display CSS</h3>
+      <p>
+        Teks biasa dengan elemen <span class="demo-inline">display: inline (mengalir sejajar teks)</span> di tengah kalimat.<br>
+        <span class="demo-block">Ini adalah display: block (membuat baris baru dan memenuhi lebar penuh kontainer)</span>
+      </p>
+      
+      <div>
+        <!-- Elemen inline-block yang mengalir mendatar namun bisa diatur lebar dan tingginya seperti kotak tombol -->
+        <a href="#" class="demo-inline-block">Navigasi 1</a>
+        <a href="#" class="demo-inline-block">Navigasi 2</a>
+        <a href="#" class="demo-inline-block">Navigasi 3</a>
+      </div>
+
+      <!-- Demonstrasi Positioning dan Z-Index Stacking -->
+      <h3 class="mt-4">Position: Relative, Absolute, & Urutan Tumpukan Z-Index</h3>
+      <div class="parent-relative">
+        <span class="child-absolute-badge">NEW (Absolute Badge)</span> <!-- Lencana melayang absolut yang menempel di pojok kanan-atas elemen induknya -->
+        <p>Wadah Induk (.parent-relative): Menjadi patokan titik koordinat absolut anak-anaknya.</p>
+        
+        <!-- Tiga kotak saling bertumpuk untuk membuktikan hierarki z-index -->
+        <div class="box-stack-1">z-index: 1 (Dasar)</div>
+        <div class="box-stack-2">z-index: 3 (Paling Atas)</div>
+        <div class="box-stack-3">z-index: 2 (Tengah)</div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         [WEEK 4 - SECTION BOOTSTRAP: GRID SYSTEM, BREAKPOINTS, CARDS, DAN MODAL]
+         ========================================================================== -->
+    <section id="sec-bootstrap" class="mb-5">
+      <h2>3. Tata Letak Grid Responsif & Komponen Bootstrap</h2>
+      
+      <!-- Sistem Grid 12 Kolom Multi-Resolusi -->
+      <!-- col-12: memakan 12 kolom (100% penuh) di ponsel (<768px) -->
+      <!-- col-md-6: memakan 6 kolom (50% / dua kolom berdampingan) di layar tablet (>=768px) -->
+      <!-- col-lg-4: memakan 4 kolom (33.3% / tiga kolom sejajar) di layar desktop komputer (>=992px) -->
+      <div class="row g-3"> <!-- .row membungkus kolom; .g-3 (gutter 3) memberi jarak celah spasi antar-kolom secara horizontal dan vertikal -->
+        
+        <!-- KARTU 1 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm"> <!-- .card membuat kotak wadah modular; .h-100 memastikan tinggi kartu sejajar sama tinggi; .shadow-sm memberi bayangan halus -->
+            <div class="card-body"> <!-- .card-body memberi bantalan spasi teratur di dalam kotak kartu -->
+              <h5 class="card-title">Kartu Proyek 1</h5> <!-- .card-title mengatur ukuran judul kartu -->
+              <p class="card-text">Membangun arsitektur informasi halaman menggunakan elemen semantik valid standar HTML5.</p> <!-- .card-text mengatur teks deskripsi -->
+              <span class="badge bg-primary mb-2">HTML5</span> <!-- [WEEK 4 - BADGE]: Lencana visual teks berwarna biru utama -->
+              <br>
+              <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalDetailProyek">Buka Dialog Modal</button> <!-- [WEEK 4 - MODAL TRIGGER]: Tombol dengan atribut data pemicu pop-up -->
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 2 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Kartu Proyek 2</h5>
+              <p class="card-text">Merancang kalkulasi ukuran presisi berbasis CSS Box Model dan penataan ruang elemen.</p>
+              <span class="badge bg-success mb-2">CSS3</span> <!-- Lencana hijau penanda kategori CSS3 -->
+              <br>
+              <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalDetailProyek">Buka Dialog Modal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 3 -->
+        <div class="col-12 col-md-12 col-lg-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Kartu Proyek 3</h5>
+              <p class="card-text">Menyuntikkan interaktivitas komputasi logika dan manipulasi dokumen memori secara dinamis.</p>
+              <span class="badge bg-warning text-dark mb-2">JavaScript</span> <!-- Lencana kuning penanda kategori JavaScript -->
+              <br>
+              <button class="btn btn-outline-warning text-dark btn-sm" data-bs-toggle="modal" data-bs-target="#modalDetailProyek">Buka Dialog Modal</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- [WEEK 4 - DISPLAY UTILITIES]: Kontrol visibilitas per ukuran layar -->
+      <div class="alert alert-info mt-3 d-none d-md-block"> <!-- .alert membuat kotak pengumuman; .d-none MENYEMBUNYIKAN elemen ini di ponsel; .d-md-block MENAMPILKANNYA kembali mulai dari resolusi tablet ke atas -->
+        Pemberitahuan Layar Lebar: Kotak informasi ini HANYA tampak pada resolusi tablet dan desktop (>=768px).
+      </div>
+      <div class="alert alert-secondary mt-3 d-block d-md-none"> <!-- .d-block MENAMPILKAN elemen ini di layar ponsel; .d-md-none MENYEMBUNYIKANNYA begitu layar melebar ke ukuran tablet/desktop -->
+        Pemberitahuan Layar Kecil: Kotak informasi ini HANYA tampak pada perangkat ponsel genggam (&lt;768px).
+      </div>
+
+      <!-- [WEEK 4 - MODAL DIALOG]: Jendela sembul pop-up interaktif bawaan Bootstrap -->
+      <div class="modal fade" id="modalDetailProyek" tabindex="-1" aria-hidden="true"> <!-- .modal fade memberi efek transisi memudar saat dialog muncul; id dicocokkan dengan target tombol -->
+        <div class="modal-dialog"> <!-- Menentukan posisi dan ukuran kotak dialog modal -->
+          <div class="modal-content"> <!-- Membungkus seluruh bagian putih kotak pop-up -->
+            
+            <div class="modal-header"> <!-- Kepala modal dialog -->
+              <h5 class="modal-title">Konfirmasi Rincian Tugas</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button> <!-- Tombol silang (X) penutup pop-up -->
+            </div>
+
+            <div class="modal-body"> <!-- Badan isi konten utama modal dialog -->
+              <p>Ini adalah komponen Modal Bootstrap yang tampil tanpa memerlukan satu baris pun kode JavaScript manual, murni digerakkan oleh atribut <code>data-bs-toggle="modal"</code>.</p>
+            </div>
+
+            <div class="modal-footer"> <!-- Kaki modal penampung tombol aksi -->
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+              <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Mengerti</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         [WEEK 1 - SECTION TABEL: CAPTION, THEAD, TBODY, TFOOT, COLSPAN, ROWSPAN]
+         ========================================================================== -->
+    <section id="sec-tabel" class="mb-5">
+      <h2>4. Penyajian Data Tabular HTML5</h2>
+      
+      <!-- [WEEK 4 - TABLE UTILITIES]: .table mengaktifkan gaya tabel Bootstrap; .table-striped memberi corak belang abu-abu selang-seling; .table-hover memberi efek sorotan saat kursor melintas -->
+      <table class="table table-bordered table-striped table-hover mt-3">
+        <caption>Tabel Nilai Komponen Asesmen Mahasiswa IF352 Semester 3</caption> <!-- [WEEK 1 - CAPTION]: Judul keterangan resmi tabel data -->
+        
+        <thead class="table-dark"> <!-- [WEEK 1 - THEAD]: Mengelompokkan baris sel kepala tabel; .table-dark mewarnai latar baris menjadi hitam pekat -->
+          <tr> <!-- [WEEK 1 - TR]: Table row mendefinisikan satu baris mendatar -->
+            <th>NIM</th> <!-- [WEEK 1 - TH]: Table header cell mendefinisikan sel kepala kolom (teks tebal & rata tengah otomatis) -->
+            <th>Nama Mahasiswa</th>
+            <th>Tugas Mandiri (30%)</th>
+            <th>UTS (30%)</th>
+            <th>UAS (40%)</th>
+          </tr>
+        </thead>
+
+        <tbody> <!-- [WEEK 1 - TBODY]: Mengelompokkan seluruh deretan baris isi data tabel utama -->
+          <tr>
+            <td>00000012345</td> <!-- [WEEK 1 - TD]: Table data mendefinisikan sel isi data reguler -->
+            <td>Ayu Lestari</td>
+            <td>90</td>
+            <td>88</td>
+            <td>92</td>
+          </tr>
+          <tr>
+            <td>00000012346</td>
+            <td>Budi Santoso</td>
+            <td>85</td>
+            <td>80</td>
+            <td>86</td>
+          </tr>
+          <tr>
+            <!-- [WEEK 1 - ROWSPAN]: rowspan="2" menggabungkan sel ini turun ke bawah membentang melewati 2 baris vertikal -->
+            <td rowspan="2" class="align-middle text-center fw-bold">Evaluasi Presensi</td>
+            <td>Status Kehadiran Ayu</td>
+            <!-- [WEEK 1 - COLSPAN]: colspan="3" menggabungkan sel ini menyamping ke kanan melewati 3 kolom horizontal -->
+            <td colspan="3" class="text-success fw-bold">Hadir 14 dari 14 Pertemuan (Memenuhi Syarat Minimal 11 Sesi)</td>
+          </tr>
+          <tr>
+            <td>Status Kehadiran Budi</td>
+            <td colspan="3" class="text-success fw-bold">Hadir 13 dari 14 Pertemuan (Memenuhi Syarat Minimal 11 Sesi)</td>
+          </tr>
+        </tbody>
+
+        <tfoot> <!-- [WEEK 1 - TFOOT]: Mengelompokkan baris kalkulasi ringkasan atau kesimpulan akhir tabel -->
+          <tr class="table-secondary">
+            <td colspan="2" class="text-center fw-bold">Rata-Rata Kelas</td>
+            <td>87.5</td>
+            <td>84.0</td>
+            <td>89.0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- ==========================================================================
+         [WEEK 1 - SECTION FORMULIR LENGKAP & BERBAGAI MACAM TIPE INPUT]
+         ========================================================================== -->
+    <section id="sec-form" class="mb-5">
+      <h2>5. Formulir Pendaftaran Mahasiswa & Masukan Lengkap</h2>
+      
+      <!-- <form>: action menentukan URL server penerima data; method="post" membungkus kiriman di dalam badan permintaan secara tertutup dan aman -->
+      <form action="/submit-registrasi" method="post" class="p-4 border rounded bg-white shadow-sm">
+        
+        <!-- [WEEK 1 - FIELDSET & LEGEND]: fieldset membingkai sekelompok kolom terkait; legend memberi teks judul bingkai -->
+        <fieldset class="mb-4">
+          <legend class="h5 text-primary border-bottom pb-2">Informasi Akun Utama</legend>
+
+          <!-- Input Teks Biasa -->
+          <div class="mb-3">
+            <!-- [WEEK 1 - LABEL]: for="inp-user" dikaitkan ke id="inp-user" agar kursor otomatis aktif saat teks label diklik -->
+            <label for="inp-user" class="form-label">Username:</label>
+            <!-- required menolak pengiriman formulir jika kolom kosong; placeholder menampilkan teks petunjuk bayangan -->
+            <input type="text" id="inp-user" name="username" class="form-control" placeholder="Masukkan nama pengguna..." required>
+          </div>
+
+          <!-- Input Email -->
+          <div class="mb-3">
+            <label for="inp-email" class="form-label">Email Kampus:</label>
+            <!-- type="email" otomatis memeriksa keabsahan format pola tanda '@' saat dikirim -->
+            <input type="email" id="inp-email" name="email" class="form-control" placeholder="nama@student.umn.ac.id" required>
+          </div>
+
+          <!-- Input Password -->
+          <div class="mb-3">
+            <label for="inp-pass" class="form-label">Kata Sandi (Password):</label>
+            <!-- type="password" menyamarkan teks menjadi titik/bintang; minlength="8" membatasi minimal 8 karakter -->
+            <input type="password" id="inp-pass" name="password" class="form-control" minlength="8" placeholder="Minimal 8 karakter" required>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-4">
+          <legend class="h5 text-primary border-bottom pb-2">Biodata & Pilihan Masukan Khusus</legend>
+
+          <div class="row">
+            <!-- Input Numerik dengan batasan min dan max -->
+            <div class="col-md-6 mb-3">
+              <label for="inp-age" class="form-label">Usia:</label>
+              <input type="number" id="inp-age" name="age" class="form-control" min="17" max="60" value="19">
+            </div>
+
+            <!-- Input Pemilih Tanggal Kalender -->
+            <div class="col-md-6 mb-3">
+              <label for="inp-dob" class="form-label">Tanggal Lahir:</label>
+              <input type="date" id="inp-dob" name="dob" class="form-control">
+            </div>
+          </div>
+
+          <!-- Input Telepon & URL -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="inp-tel" class="form-label">Nomor Telepon:</label>
+              <input type="tel" id="inp-tel" name="phone" class="form-control" placeholder="08123456789"> <!-- type="tel" menampilkan keyboard khusus angka telepon di ponsel -->
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="inp-site" class="form-label">Tautan Web Portofolio:</label>
+              <input type="url" id="inp-site" name="website" class="form-control" placeholder="https://domainanda.com"> <!-- type="url" menampilkan keyboard tombol '.com' di ponsel -->
+            </div>
+          </div>
+
+          <!-- Menu Dropdown (Select & Option) -->
+          <div class="mb-3">
+            <label for="sel-major" class="form-label">Program Studi (Dropdown):</label>
+            <select id="sel-major" name="major" class="form-select"> <!-- <select> membuat menu daftar tarik-turun -->
+              <option value="if">Informatika</option> <!-- value="if" adalah data asli yang dikirim ke server saat opsi ini dipilih -->
+              <option value="si">Sistem Informasi</option>
+              <option value="ce">Teknik Komputer</option>
+            </select>
+          </div>
+
+          <!-- Pilihan Tunggal (Radio Buttons) -->
+          <div class="mb-3">
+            <label class="form-label d-block">Jenis Kelamin (Pilihan Tunggal - Radio):</label>
+            <!-- Kedua input radio WAJIB memiliki atribut name="gender" yang sama persis agar bekerja sebagai satu kelompok pilihan tunggal -->
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="rad-pria" name="gender" value="L" checked>
+              <label class="form-check-label" for="rad-pria">Laki-Laki</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="rad-wanita" name="gender" value="P">
+              <label class="form-check-label" for="rad-wanita">Perempuan</label>
+            </div>
+          </div>
+
+          <!-- Pilihan Banyak (Checkboxes) -->
+          <div class="mb-3">
+            <label class="form-label d-block">Peminatan Belajar (Pilihan Jamak - Checkbox):</label>
+            <!-- Checkbox mengizinkan pengguna memilih atau mencentang lebih dari satu opsi sekaligus -->
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="chk-web" name="interest" value="web" checked>
+              <label class="form-check-label" for="chk-web">Web Front-End</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="chk-ai" name="interest" value="ai">
+              <label class="form-check-label" for="chk-ai">Artificial Intelligence</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="chk-sec" name="interest" value="sec">
+              <label class="form-check-label" for="chk-sec">Cyber Security</label>
+            </div>
+          </div>
+
+          <!-- Teks Multibaris (Textarea) -->
+          <div class="mb-3">
+            <label for="txt-bio" class="form-label">Alamat / Catatan Diri:</label>
+            <!-- <textarea> menyediakan kotak isian teks panjang; memiliki tag penutup; rows="3" menentukan tinggi 3 baris tampilan -->
+            <textarea id="txt-bio" name="bio" class="form-control" rows="3" placeholder="Tuliskan catatan singkat..."></textarea>
+          </div>
+
+          <!-- Input Geser (Range) & Pemilih Warna (Color) & Pengunggah Berkas (File) -->
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="inp-range" class="form-label">Tingkat Penguasaan HTML (1-10):</label>
+              <input type="range" id="inp-range" name="mastery" class="form-range" min="1" max="10" value="8"> <!-- type="range" membuat bilah geser -->
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="inp-color" class="form-label">Warna Aksen Kartu:</label>
+              <input type="color" id="inp-color" name="theme_color" class="form-control form-control-color" value="#2E8B94"> <!-- type="color" memunculkan palet warna grafis -->
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="inp-file" class="form-label">Unggah Dokumen Berkas:</label>
+              <input type="file" id="inp-file" name="attachment" class="form-control"> <!-- type="file" membuka jendela penjelajah berkas lokal -->
+            </div>
+          </div>
+
+          <!-- Tombol Kirim Formulir -->
+          <button type="submit" class="btn btn-primary px-4">Kirim Formulir Pendaftaran</button>
+        </fieldset>
+
+      </form>
+    </section>
+
+    <!-- ==========================================================================
+         [WEEK 6 & 7 - SECTION INTERAKTIVITAS: MANIPULASI DOM & JQUERY]
+         ========================================================================== -->
+    <section id="sec-dom-jquery" class="mb-5 p-4 border rounded bg-white shadow-sm">
+      <h2>6. Interaktivitas JavaScript, DOM & jQuery</h2>
+      <p class="text-muted">Bagian ini membuktikan seluruh fungsi manipulasi Document Object Model (DOM) Week 6 serta pemadatan sintaksis jQuery Week 7.</p>
+      
+      <!-- Area Kartu Sasaran Manipulasi DOM -->
+      <div id="demo-profile-card" class="p-3 border rounded mb-3 bg-light">
+        <h4 id="profile-name">Yogi Ananta</h4> <!-- Elemen target getElementById & $('#profile-name') -->
+        <p id="profile-bio" class="bio">Frontend developer in training.</p> <!-- Elemen target penulisan teks dan html -->
+        
+        <p class="mb-1 fw-bold">Daftar Kemahiran Bahasa (Daftar Node DOM):</p>
+        <ul id="skills-list" class="list-group list-group-horizontal mb-3"> <!-- Induk simpul tempat menambah/menghapus anak simpul li -->
+          <li class="list-group-item">HTML</li>
+          <li class="list-group-item">CSS</li>
+        </ul>
+
+        <!-- Barisan Tombol Pemicu Event Listener -->
+        <div class="d-flex flex-wrap gap-2">
+          <!-- Tombol Vanilla JS (DOM Week 6) -->
+          <button id="btn-dom-text" class="btn btn-secondary btn-sm">1. Edit Teks (DOM textContent/innerHTML)</button>
+          <button id="btn-dom-add" class="btn btn-secondary btn-sm">2. Tambah Node Baru (DOM createElement)</button>
+          <button id="btn-dom-remove" class="btn btn-secondary btn-sm">3. Hapus Node Pertama (DOM remove)</button>
+          <button id="btn-dom-clone" class="btn btn-secondary btn-sm">4. Duplikasi Node (DOM cloneNode)</button>
+          
+          <!-- Tombol jQuery (Week 7) -->
+          <button id="btn-jq-style" class="btn btn-info text-white btn-sm">5. Ubah Gaya (jQuery .css())</button>
+          <button id="btn-jq-append" class="btn btn-info text-white btn-sm">6. Tambah Skill (jQuery .append())</button>
+          <button id="btn-jq-attr" class="btn btn-info text-white btn-sm">7. Ganti Atribut (jQuery .attr())</button>
+        </div>
+      </div>
+
+      <!-- Konsol Tampilan Hasil Log Pengujian Logika JavaScript Week 5 -->
+      <div class="p-3 bg-dark text-success rounded font-monospace small" style="min-height: 120px;" id="output-console-js">
+        // Konsol Log JavaScript & AJAX (Week 5) berjalan di sini:<br>
+      </div>
+    </section>
+
+    <!-- [WEEK 2 - PENERAPAN ID SELECTOR UNTUK BLOK KONTAK SPESIFIK] -->
+    <section id="kontak-khusus">
+      <h3>Kontak Departemen Informatika</h3>
+      <p class="mb-1">Alamat Email: <strong>informatics@umn.ac.id</strong></p>
+      <p class="mb-0">Lokasi: Universitas Multimedia Nusantara, Gading Serpong, Tangerang, Banten</p>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       [WEEK 1 - SEMANTIC ASIDE: KONTEN SAMPINGAN / CATATAN TAMBAHAN]
+       ========================================================================== -->
+  <aside class="container mb-4">
+    <div class="p-3 bg-light border-start border-4 border-info rounded">
+      <h5>Tips Pengujian Validitas Kode Web Developer:</h5>
+      <p class="mb-0 small">
+        Selalu uji berkas HTML Anda melalui layanan resmi <strong>W3C Markup Validator (validator.w3.org)</strong> untuk memastikan seluruh tag ditutup secara tertib, atribut bernilai diapit tanda kutip, dan tidak ada tag yang bersilangan.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       [WEEK 1 - SEMANTIC FOOTER: KAKI HALAMAN DOKUMEN]
+       ========================================================================== -->
+  <footer class="bg-dark text-white text-center py-4 mt-5">
+    <p class="mb-1">&copy; 2026 IF352 Basic Web Programming - Universitas Multimedia Nusantara</p>
+    <small class="text-secondary">Dibuat sebagai bahan rujukan dan studi lengkap persiapan Ujian Tengah Semester (UTS).</small>
+  </footer>
+
+  <!-- ==========================================================================
+       [PEMUATAN PUSTAKA SKRIP EXTERNAL: BOOTSTRAP JS & JQUERY CDN]
+       ========================================================================== -->
+  <!-- Bootstrap Bundle JS (mencakup modul Popper untuk interaktivitas modal, carousel, dan dropdown) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- jQuery 3.6 Pustaka JavaScript pembungkus DOM (Week 7) -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <!-- ==========================================================================
+       [WEEK 5, WEEK 6, DAN WEEK 7 - SCRIPT LOGIKA UTUH JAVASCRIPT, DOM, & JQUERY]
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       [WEEK 5 - JAVASCRIPT FUNDAMENTALS: SCOPE, VARIABLE, CONDITIONALS, & LOOPS]
+       ========================================================================== */
+    
+    // Fungsi pembantu untuk mencetak log langsung ke kotak konsol gelap di halaman web
+    function logKeLayar(pesan) { // DEKLARASI FUNGSI: blok logika bernama yang menerima parameter 'pesan' dan bisa dipanggil berulang kali
+      const konsolBox = document.getElementById("output-console-js"); // document.getElementById menemukan elemen berdasarkan ID uniknya
+      konsolBox.innerHTML += "> " + pesan + "<br>"; // innerHTML menyisipkan string beserta elemen tag ganti baris <br>
+    }
+
+    // 1. VARIABLE SCOPE (GLOBAL VS LOCAL VS BLOCK SCOPE)
+    let namaMatkulGlobal = "IF352 Basic Web Programming"; // GLOBAL SCOPE: dideklarasikan di luar fungsi, sehingga bisa dibaca oleh seluruh fungsi di skrip ini
+    
+    function ujiCakupanVariabel() {
+      let mingguLokal = "Week 5"; // LOCAL / FUNCTION SCOPE: hanya hidup dan dikenal di dalam badan fungsi ujiCakupanVariabel() ini saja
+      
+      if (true) {
+        var variabelVar = "var mengabaikan batas kurung kurawal block"; // var TIDAK memiliki block scope (bisa bocor keluar dari blok if)
+        let variabelLet = "let terkunci aman di dalam block kurung kurawal"; // BLOCK SCOPE: let dan const hanya hidup di dalam blok kurung kurawal {} terdekat
+        const variabelConst = "const bersifat konstan dan tidak bisa di-reassign"; // const mengunci nilai variabel agar tidak bisa ditimpa nilainya secara langsung
+      }
+      
+      // console.log(variabelLet); // Akan memicu ReferenceError karena variabelLet mati di luar blok if
+      logKeLayar("Scope Test: " + namaMatkulGlobal + " (" + mingguLokal + ")");
+    }
+    ujiCakupanVariabel(); // Memanggil fungsi untuk dieksekusi
+
+    // 2. KONDISIONAL (IF/ELSE & TERNARY OPERATOR)
+    let nilaiMahasiswa = 88; // menetapkan variabel numerik nilai
+    if (nilaiMahasiswa >= 85) { // percabangan if mengevaluasi kondisi apakah nilai lebih besar atau sama dengan 85
+      logKeLayar("Kondisional if/else: Mahasiswa Mendapat Nilai Grade A");
+    } else { // dieksekusi jika kondisi pada if bernilai false
+      logKeLayar("Kondisional if/else: Mahasiswa Mendapat Nilai di Bawah A");
+    }
+    // TERNARY OPERATOR (?:): bentuk penulisan ringkas satu baris untuk memilih satu dari dua kondisi (kondisi ? nilai_jika_benar : nilai_jika_salah)
+    const statusKelulusan = nilaiMahasiswa >= 55 ? "LULUS" : "MENGULANG";
+    logKeLayar("Ternary Operator (?:): Status Kelulusan = " + statusKelulusan);
+
+    // 3. PERULANGAN (LOOPS: FOR, WHILE, FOREACH)
+    for (let i = 1; i <= 3; i++) { // FOR LOOP: perulangan dengan batas hitungan pasti; dimulai dari 1, berjalan selama i <= 3, dan bertambah 1 setiap putaran (i++)
+      // log loop fixed count
+    }
+    logKeLayar("For Loop selesai berputar sebanyak 3 iterasi putaran.");
+
+    let penghitungWhile = 0;
+    while (penghitungWhile < 2) { // WHILE LOOP: terus mengulang kode selama kondisi di dalam tanda kurung masih bernilai true
+      penghitungWhile++; // increment agar perulangan tidak menjadi infinite loop
+    }
+
+    const daftarTopik = ["HTML5", "CSS3", "JavaScript"]; // Membuat array (larik) data bertipe string
+    // FOREACH LOOP: metode bawaan array untuk mengeksekusi fungsi callback pada setiap item data larik secara otomatis
+    daftarTopik.forEach(function(topik, index) { // fungsi callback menerima nilai item (topik) dan nomor urutnya (index)
+      // iterasi array
+    });
+    logKeLayar("Array forEach() sukses membaca seluruh item: " + daftarTopik.join(", "));
+
+    // 4. ARROW FUNCTIONS & FUNGSI BAWAAN ARRAY NATIVE
+    // ARROW FUNCTION (params) => ekspresi: sintaks modern penulisan fungsi yang sangat ringkas tanpa mengetik kata kunci 'function' dan 'return'
+    const kaliDua = n => n * 2; 
+    const deretAngka = [4, 8, 15, 16, 23, 42];
+    
+    // Pustaka Fungsi Bawaan (Native Functions):
+    const nilaiTertinggi = Math.max(...deretAngka); // Math.max mencari angka terbesar dari daftar nilai menggunakan spread operator (...)
+    const angkaTersaring = deretAngka.filter(n => n > 15); // Array.filter() menyaring dan hanya mengambil angka yang lebih besar dari 15
+    const angkaDikalikan = deretAngka.map(n => n * 2); // Array.map() memproses setiap angka dan mengalikan nilainya dengan 2 menghasilkan array baru
+    logKeLayar("Built-in Native Math.max(): Angka Terbesar = " + nilaiTertinggi);
+
+    // 5. OBJEK JAVASCRIPT & KATA KUNCI 'THIS'
+    const profilMahasiswa = { // Objek literal menampung pasangan kunci-nilai (key-value pairs)
+      nama: "Yogi Ananta", // properti nama
+      semester: 3, // properti semester
+      jurusan: "Informatika", // properti jurusan
+      perkenalan: function() { // METHOD: sebuah fungsi yang disimpan sebagai properti di dalam objek
+        return "Halo, saya " + this.nama + " semester " + this.semester; // 'this' adalah kata kunci khusus yang merujuk pada objek pemilik method ini sendiri (profilMahasiswa)
+      }
+    };
+    logKeLayar("Objek Method: " + profilMahasiswa.perkenalan());
+
+    // 6. JSON (JAVASCRIPT OBJECT NOTATION)
+    // JSON.stringify() mengubah objek JavaScript di memori menjadi teks string JSON berformat terstandarisasi untuk dikirim lewat jaringan
+    const teksJson = JSON.stringify(profilMahasiswa);
+    logKeLayar("JSON.stringify(): " + teksJson);
+    
+    // JSON.parse() mengurai teks string JSON kembali menjadi objek JavaScript utuh yang bisa diakses kembali propertinya
+    const objekKembali = JSON.parse(teksJson);
+    logKeLayar("JSON.parse(): Objek berhasil diurai kembali, Jurusan = " + objekKembali.jurusan);
+
+    // 7. AJAX (ASYNCHRONOUS JAVASCRIPT AND XML) VIA FETCH API
+    // fetch() mengirimkan HTTP Request secara asynchronous di latar belakang dan mengembalikan objek Promise tanpa me-reload halaman
+    fetch("https://jsonplaceholder.typicode.com/todos/1")
+      .then(response => response.json()) // .then pertama mengurai data mentah response jaringan menjadi format objek JSON
+      .then(data => { // .then kedua menerima data hasil urai dan mengeksekusi log
+        logKeLayar("AJAX fetch() Berhasil Memuat Data Server: Title = '" + data.title + "'");
+      })
+      .catch(err => { // .catch menangani jika terjadi kegagalan jaringan atau server mati
+        logKeLayar("AJAX fetch() Error simulasi.");
+      });
+
+    /* ==========================================================================
+       [WEEK 6 - DOCUMENT OBJECT MODEL (DOM): SELECTING, NODE, EVENT LISTENER]
+       ========================================================================== */
+
+    // 1. PENYELEKSIAN ELEMEN DOM
+    // getElementById: metode penyeleksian tercepat berdasarkan nilai atribut id unik
+    const namaProfilDOM = document.getElementById("profile-name");
+    // querySelector: memilih elemen PERTAMA yang cocok dengan selektor gaya CSS (.bio)
+    const bioProfilDOM = document.querySelector(".bio");
+    // querySelectorAll: mengambil SELURUH elemen yang cocok menghasilkan koleksi NodeList
+    const semuaListSkills = document.querySelectorAll("#skills-list li");
+
+    // 2. INSPEKSI SIFAT SIMPUL (NODE PROPERTIES & TRAVERSAL)
+    // nodeName: mengembalikan nama tag simpul (contoh: 'LI' atau 'DIV')
+    // nodeType: mengembalikan tipe angka simpul (1 = Elemen HTML biasa, 3 = Simpul Teks / Text Node)
+    // nodeValue: membaca nilai teks asli di dalam simpul teks
+    // parentNode: menelusuri rantai pohon DOM naik satu tingkat ke elemen induknya
+    if (semuaListSkills.length > 0) {
+      const simpulPertama = semuaListSkills[0];
+      const indukSimpul = simpulPertama.parentNode; // menelusuri induk dari li yaitu ul#skills-list
+      // log simpul nodeName & nodeType
+    }
+
+    // 3. EVENT LISTENER: PERUBAHAN TEKS & ATRIBUT (WEEK 6)
+    // addEventListener("click", callback) mendaftarkan fungsi reaksi yang otomatis berjalan setiap kali tombol diklik pengguna
+    document.getElementById("btn-dom-text").addEventListener("click", function(event) {
+      // event.type memberitahu jenis kejadian (misal: 'click'); event.target.id memberitahu id tombol yang diklik
+      logKeLayar("DOM Event Terpicu: Tipe = " + event.type + " dari ID = " + event.target.id);
+      
+      // textContent: mengisi atau membaca teks MURNI; sangat aman dari serangan injeksi skrip (XSS)
+      namaProfilDOM.textContent = "Yogi A. (Nama Diperbarui via textContent)";
+      
+      // innerHTML: mengurai dan merender tag HTML secara langsung di dalam elemen
+      bioProfilDOM.innerHTML = "Status: Mahasiswa <strong>Junior Front-End Developer</strong> (Diperbarui via innerHTML).";
+      
+      // setAttribute(nama, nilai): mengubah atau menambahkan atribut HTML secara dinamis
+      namaProfilDOM.setAttribute("title", "Nama ini telah dimanipulasi melalui setAttribute");
+    });
+
+    // 4. PEMBUATAN SIMPUL BARU (CREATE & APPEND CHILD)
+    document.getElementById("btn-dom-add").addEventListener("click", function() {
+      // document.createElement("li"): membangun elemen simpul <li> baru di memori browser
+      const liBaru = document.createElement("li");
+      liBaru.className = "list-group-item"; // menyematkan kelas Bootstrap
+      liBaru.textContent = "JavaScript (Simpul Baru)"; // mengisi teks simpul
+      
+      // appendChild(simpulBaru): menancapkan simpul baru tersebut ke urutan anak terbawah di dalam elemen induk (#skills-list)
+      document.getElementById("skills-list").appendChild(liBaru);
+      logKeLayar("DOM createElement & appendChild: Berhasil menambahkan simpul 'JavaScript'");
+    });
+
+    // 5. PENGHAPUSAN SIMPUL (REMOVE)
+    document.getElementById("btn-dom-remove").addEventListener("click", function() {
+      const listSemua = document.querySelectorAll("#skills-list li");
+      if (listSemua.length > 0) {
+        // .remove(): menghapus elemen simpul bersangkutan langsung dari struktur dokumen pohon DOM
+        listSemua[0].remove();
+        logKeLayar("DOM .remove(): Simpul keahlian paling atas berhasil dihapus dari halaman");
+      } else {
+        logKeLayar("DOM .remove(): Tidak ada lagi simpul tersisa untuk dihapus!");
+      }
+    });
+
+    // 6. DUPLIKASI SIMPUL (CLONE NODE) & PENYISIPAN TERARAH (INSERT BEFORE)
+    document.getElementById("btn-dom-clone").addEventListener("click", function() {
+      const listSkills = document.getElementById("skills-list");
+      if (listSkills.children.length > 0) {
+        // cloneNode(true): menduplikasi simpul; parameter 'true' berarti deep-clone (seluruh anak dan teks di dalamnya ikut disalin utuh)
+        const salinanSimpul = listSkills.children[0].cloneNode(true);
+        
+        // insertBefore(simpulBaru, titikAcuan): menyisipkan simpul tepat di depan anak tertentu, bukan di akhir
+        listSkills.insertBefore(salinanSimpul, listSkills.children[0]);
+        logKeLayar("DOM cloneNode(true) & insertBefore: Berhasil menggandakan simpul dan menaruhnya di awal");
+      }
+    });
+
+    /* ==========================================================================
+       [WEEK 7 - JQUERY: SINTAKSIS PEMILIH $(), .CSS(), .ATTR(), .ON(), & .APPEND()]
+       ========================================================================== */
+    
+    // $(document).ready memastikan seluruh struktur HTML selesai dimuat sebelum skrip jQuery dijalankan
+    $(document).ready(function() {
+      logKeLayar("jQuery 3.6: Berhasil dimuat dan siap mengontrol elemen dokumen.");
+
+      // 1. MANIPULASI STYLE DENGAN METODE .css() PADA JQUERY
+      // $('#btn-jq-style').on('click', fn): jQuery shorthand penangan event listener klik
+      $("#btn-jq-style").on("click", function(event) {
+        // .css({ ... }): menerima sebuah objek berisi banyak pasangan properti dan nilai gaya untuk diterapkan sekaligus dalam satu baris perintah
+        $("#profile-name").css({
+          "color": "#2E8B94", // mengubah warna teks judul menjadi teal
+          "text-decoration": "underline", // memberi garis bawah dekoratif
+          "letter-spacing": "2px" // memberi kerenggangan antar-karakter huruf sebesar 2 piksel
+        });
+        logKeLayar("jQuery .css(): Mengubah properti warna, garis bawah, dan spasi huruf nama.");
+      });
+
+      // 2. PENAMBAHAN KONTEN MENGGUNAKAN .append() PADA JQUERY
+      $("#btn-jq-append").on("click", function() {
+        // .append(): menyisipkan kode HTML baru ke urutan anak paling akhir dari elemen terpilih dalam satu instruksi ringkas
+        $("#skills-list").append("<li class='list-group-item bg-info text-white'>jQuery (Append)</li>");
+        logKeLayar("jQuery .append(): Berhasil menyisipkan elemen <li> baru menggunakan pustaka jQuery.");
+      });
+
+      // 3. MEMBACA & MENGUBAH ATRIBUT DENGAN .attr() PADA JQUERY
+      $("#btn-jq-attr").on("click", function() {
+        // .attr(nama, nilai) menetapkan nilai baru pada atribut HTML elemen
+        $("#demo-profile-card").attr("data-verifikasi", "tervalidasi-jquery");
+        
+        // .attr(nama) tanpa nilai kedua berfungsi untuk membaca isi atribut saat ini
+        const nilaiAtribut = $("#demo-profile-card").attr("data-verifikasi");
+        logKeLayar("jQuery .attr(): Berhasil membaca dan menulis atribut data-verifikasi = '" + nilaiAtribut + "'");
+      });
+
+      // 4. PENELUSURAN BANYAK ELEMEN MENGGUNAKAN .each() PADA JQUERY
+      $("#skills-list li").each(function(index, elemen) { // .each() melakukan iterasi perulangan otomatis pada setiap elemen li yang ditemukan
+        // $(elemen).text() membaca isi konten teks murni elemen tersebut layaknya textContent
+        // console.log("Skill ke-" + index + ": " + $(elemen).text());
+      });
+    });
+  </script>
+</body>
+</html>
