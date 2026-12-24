@@ -2,6 +2,20 @@
 
 Kompilasi materi pengembangan web front-end untuk minggu 1–7 dalam satu halaman HTML berbahasa Indonesia.
 
+## Struktur materi
+
+Halaman HTML menyajikan materi dan contoh front-end minggu 1–7.
+
+```mermaid
+flowchart LR
+  H[hai.html] --> S[Semantic HTML]
+  H --> C[CSS and layout]
+  H --> M[Media examples]
+  S --> B[Browser]
+  C --> B
+  M --> B
+```
+
 ## Isi
 
 - Struktur dan semantik HTML5
